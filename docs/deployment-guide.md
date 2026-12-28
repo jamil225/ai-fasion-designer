@@ -2,7 +2,7 @@
 
 > **Last updated**: 2026-08-10
 > **Phase**: 1 — Single VM, no Docker
-> **Target project**: `peopleverdict-696f3` (account: `jmlahmdpp225@gmail.com`)
+> **Target project**: `<gcp-project-id>` (account: `<your-email>`)
 
 ---
 
@@ -85,8 +85,8 @@ GCP gives **$300 free credits** (may be $1,000 in some regions) valid for 90 day
    - You **won't be charged** until your credits run out AND you explicitly set a budget
    - Any remaining trial credits still apply
 3. If the billing account is gone, **create a new one**:
-   - Billing → **Create Account** → link a card → link to project `peopleverdict-696f3`
-4. **Verify**: Go to project `peopleverdict-696f3` → **Billing** → should show "Billing is enabled"
+   - Billing → **Create Account** → link a card → link to project `<gcp-project-id>`
+4. **Verify**: Go to project `<gcp-project-id>` → **Billing** → should show "Billing is enabled"
 
 ### Enable Compute Engine API
 
@@ -94,7 +94,7 @@ After billing is active, enable the Compute Engine API:
 
 ```bash
 # From your local terminal
-gcloud services enable compute.googleapis.com --project=peopleverdict-696f3
+gcloud services enable compute.googleapis.com --project=<gcp-project-id>
 ```
 
 Or via Console: **APIs & Services → Library → search "Compute Engine" → Enable**
@@ -107,7 +107,7 @@ Or via Console: **APIs & Services → Library → search "Compute Engine" → En
 
 ### Option A: Create via GCP Console (Recommended for Learning)
 
-1. Go to: https://console.cloud.google.com/compute/instances?project=peopleverdict-696f3
+1. Go to: https://console.cloud.google.com/compute/instances?project=<gcp-project-id>
 2. Click **"Create Instance"**
 3. Configure:
 
@@ -126,7 +126,7 @@ Or via Console: **APIs & Services → Library → search "Compute Engine" → En
 
 ```bash
 gcloud compute instances create ai-fashion-designer \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --zone=us-central1-a \
   --machine-type=e2-small \
   --image-family=ubuntu-2404-lts-amd64 \
@@ -141,7 +141,7 @@ gcloud compute instances create ai-fashion-designer \
 
 ```bash
 gcloud compute instances describe ai-fashion-designer \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --zone=us-central1-a \
   --format='get(networkInterfaces[0].accessConfigs[0].natIP)'
 ```
@@ -158,7 +158,7 @@ SSH into the VM:
 
 ```bash
 gcloud compute ssh ai-fashion-designer \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --zone=us-central1-a
 ```
 
@@ -399,7 +399,7 @@ sudo systemctl reload nginx
 gcloud compute scp --recurse \
   /Users/dev/ai-fasion-designer/test_images/* \
   ai-fashion-designer:/srv/ai-fashion-designer/app/test_images/ \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --zone=us-central1-a
 ```
 
@@ -438,7 +438,7 @@ DEFAULT_TOP_K=10
 HQ_IMAGE_FOLDER_PATH=/srv/ai-fashion-designer/app/hq_images
 
 # Vertex AI (VM uses ADC — Application Default Credentials)
-GOOGLE_CLOUD_PROJECT=peopleverdict-696f3
+GOOGLE_CLOUD_PROJECT=<gcp-project-id>
 GOOGLE_CLOUD_LOCATION=us-central1
 GOOGLE_GENAI_USE_VERTEXAI=true
 VISION_MODEL_NAME=gemini-2.5-flash-lite
@@ -476,14 +476,14 @@ python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 
 ### Vertex AI ADC on GCE
 
-When running on a GCE VM within project `peopleverdict-696f3`, **Application Default Credentials (ADC) work automatically** — no service account key file needed. The VM's default service account has access to Vertex AI APIs.
+When running on a GCE VM within project `<gcp-project-id>`, **Application Default Credentials (ADC) work automatically** — no service account key file needed. The VM's default service account has access to Vertex AI APIs.
 
 > **Learning note**: On your Mac you had to run `gcloud auth application-default login` to get ADC. On a GCE VM, ADC comes pre-configured via the VM's metadata server. This is the recommended production pattern — no key files to manage.
 
 Make sure the Vertex AI API is enabled:
 
 ```bash
-gcloud services enable aiplatform.googleapis.com --project=peopleverdict-696f3
+gcloud services enable aiplatform.googleapis.com --project=<gcp-project-id>
 ```
 
 ---
@@ -593,8 +593,8 @@ For Google Login to work on the VM, you must add the VM's IP to your OAuth conse
 
 ### Cost-Saving Tips
 
-- **Stop the VM** when not in use: `gcloud compute instances stop ai-fashion-designer --zone=us-central1-a --project=peopleverdict-696f3` — stopped VMs only pay for disk (~$0.80/month)
-- **Start again**: `gcloud compute instances start ai-fashion-designer --zone=us-central1-a --project=peopleverdict-696f3`
+- **Stop the VM** when not in use: `gcloud compute instances stop ai-fashion-designer --zone=us-central1-a --project=<gcp-project-id>` — stopped VMs only pay for disk (~$0.80/month)
+- **Start again**: `gcloud compute instances start ai-fashion-designer --zone=us-central1-a --project=<gcp-project-id>`
 - Your IP will change when you stop/start (ephemeral IP). If this bothers you, reserve a static IP ($0/month while attached to a running VM, ~$2.88/month if unattached).
 
 > **Learning note**: The biggest cost trap in cloud is forgetting to shut down resources. **Set a billing alert**: Console → Billing → Budgets & Alerts → create a $50 alert. This sends you an email before you accidentally burn credits.
@@ -628,7 +628,7 @@ curl http://127.0.0.1:8083/v1/health  # test backend directly
 
 ```bash
 # Check firewall rules
-gcloud compute firewall-rules list --project=peopleverdict-696f3
+gcloud compute firewall-rules list --project=<gcp-project-id>
 
 # Check if Nginx is listening on port 80
 sudo ss -tlnp | grep :80
@@ -638,12 +638,12 @@ sudo ss -tlnp | grep :80
 
 ```bash
 # Check that the API is enabled
-gcloud services list --enabled --project=peopleverdict-696f3 | grep aiplatform
+gcloud services list --enabled --project=<gcp-project-id> | grep aiplatform
 
 # Check VM's service account has permissions
 gcloud compute instances describe ai-fashion-designer \
   --zone=us-central1-a \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --format='get(serviceAccounts[0].email)'
 
 # That service account should have "Vertex AI User" role
@@ -667,7 +667,7 @@ gcloud compute instances describe ai-fashion-designer \
 | D10 | SSL/HTTPS | Deferred | Certbot/Let's Encrypt | Needs a domain name. IP-based access works for now. |
 | D11 | Disk size | 20 GB standard | 10 GB (default), SSD | 10 GB is tight after OS + Python deps + images. SSD is overkill. |
 | D12 | Region | us-central1 | Other regions | Matches Vertex AI location. Cheapest e2 pricing. |
-| D13 | Account for deployment | jmlin786@gmail.com + peopleverdict-696f3 | jamil.ahmad7720@gmail.com | Keep Vertex AI project consistent with existing config. |
+| D13 | Account for deployment | <your-email> + <gcp-project-id> | <your-email> | Keep Vertex AI project consistent with existing config. |
 | D14 | Trial credits | Yes, fully supported | Need paid account | GCE is available on trial. $1,000 credits = ~71 months of e2-small. |
 
 ---
@@ -695,11 +695,11 @@ Once Phase 1 is stable and you're comfortable with the VM:
 
 ```bash
 # SSH into the VM
-gcloud compute ssh ai-fashion-designer --project=peopleverdict-696f3 --zone=us-central1-a
+gcloud compute ssh ai-fashion-designer --project=<gcp-project-id> --zone=us-central1-a
 
 # Start/stop the VM itself
-gcloud compute instances start ai-fashion-designer --zone=us-central1-a --project=peopleverdict-696f3
-gcloud compute instances stop ai-fashion-designer --zone=us-central1-a --project=peopleverdict-696f3
+gcloud compute instances start ai-fashion-designer --zone=us-central1-a --project=<gcp-project-id>
+gcloud compute instances stop ai-fashion-designer --zone=us-central1-a --project=<gcp-project-id>
 
 # Backend service
 sudo systemctl restart ai-fashion-backend
@@ -710,8 +710,8 @@ sudo systemctl reload nginx
 sudo nginx -t
 
 # Upload files to VM
-gcloud compute scp LOCAL_FILE ai-fashion-designer:REMOTE_PATH --zone=us-central1-a --project=peopleverdict-696f3
+gcloud compute scp LOCAL_FILE ai-fashion-designer:REMOTE_PATH --zone=us-central1-a --project=<gcp-project-id>
 
 # Get VM external IP
-gcloud compute instances describe ai-fashion-designer --zone=us-central1-a --project=peopleverdict-696f3 --format='get(networkInterfaces[0].accessConfigs[0].natIP)'
+gcloud compute instances describe ai-fashion-designer --zone=us-central1-a --project=<gcp-project-id> --format='get(networkInterfaces[0].accessConfigs[0].natIP)'
 ```

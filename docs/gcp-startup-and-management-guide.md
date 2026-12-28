@@ -1,8 +1,8 @@
 # GCP Operations & Startup Guide — AI Fashion Designer
 
-> **Project**: `peopleverdict-696f3`  
+> **Project**: `<gcp-project-id>`  
 > **VM Instance**: `ai-fashion-designer` (Zone: `asia-south1-a`)  
-> **Live Domain**: `https://8.234.93.21.nip.io/`  
+> **Live Domain**: `https://<vm-external-ip>.nip.io/`  
 > **Updated**: 2026-08-10
 
 ---
@@ -25,7 +25,7 @@ When you come back to work on the app after stopping the VM, follow this 3-step 
 ```bash
 # Start the VM instance in GCP
 gcloud compute instances start ai-fashion-designer \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --zone=asia-south1-a
 ```
 
@@ -33,7 +33,7 @@ gcloud compute instances start ai-fashion-designer \
 ```bash
 # SSH into your VM terminal
 gcloud compute ssh ai-fashion-designer \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --zone=asia-south1-a
 ```
 
@@ -71,14 +71,14 @@ exit
 ```bash
 # Stop the VM instance in GCP to pause compute billing
 gcloud compute instances stop ai-fashion-designer \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --zone=asia-south1-a
 ```
 
 ### Step 3: Verify VM Status (Local Mac Terminal)
 ```bash
 # Confirm status is TERMINATED (not RUNNING)
-gcloud compute instances list --project=peopleverdict-696f3
+gcloud compute instances list --project=<gcp-project-id>
 ```
 
 ---
@@ -101,7 +101,7 @@ Whenever you push new code changes to GitHub and want to update the VM:
 
 ```bash
 # 1. SSH into VM
-gcloud compute ssh ai-fashion-designer --project=peopleverdict-696f3 --zone=asia-south1-a
+gcloud compute ssh ai-fashion-designer --project=<gcp-project-id> --zone=asia-south1-a
 
 # 2. Pull latest code from repository
 cd /srv/ai-fashion-designer/app
@@ -134,30 +134,30 @@ Below is the complete sequence of operational utility commands with detailed lin
 
 # Check current active GCP account and project configuration
 gcloud config list
-# Output shows active account (e.g. jmlahmdpp225@gmail.com) and active project (peopleverdict-696f3)
+# Output shows active account (e.g. <your-email>) and active project (<gcp-project-id>)
 
 # List all compute instances in the project along with their status and IP addresses
-gcloud compute instances list --project=peopleverdict-696f3
-# Shows instance name, zone, internal IP (10.160.0.2), external IP (8.234.93.21), and status (RUNNING/TERMINATED)
+gcloud compute instances list --project=<gcp-project-id>
+# Shows instance name, zone, internal IP (10.160.0.2), external IP (<vm-external-ip>), and status (RUNNING/TERMINATED)
 
 # Start the stopped VM instance to resume operations
-gcloud compute instances start ai-fashion-designer --zone=asia-south1-a --project=peopleverdict-696f3
+gcloud compute instances start ai-fashion-designer --zone=asia-south1-a --project=<gcp-project-id>
 # Boots up the VM instance so it gets an IP address and starts accepting SSH connections
 
 # Stop the running VM instance to pause billing when done working
-gcloud compute instances stop ai-fashion-designer --zone=asia-south1-a --project=peopleverdict-696f3
+gcloud compute instances stop ai-fashion-designer --zone=asia-south1-a --project=<gcp-project-id>
 # Shuts down the VM instance; stops compute billing charges while preserving disk data
 
 # SSH into the running VM instance
-gcloud compute ssh ai-fashion-designer --zone=asia-south1-a --project=peopleverdict-696f3
+gcloud compute ssh ai-fashion-designer --zone=asia-south1-a --project=<gcp-project-id>
 # Establishes a secure shell terminal session inside the Linux VM as user jamil.ahmad
 
 # Securely copy local files/images to the VM instance
-gcloud compute scp --recurse /Users/dev/ai-fasion-designer/test_images/* ai-fashion-designer:/srv/ai-fashion-designer/app/test_images/ --project=peopleverdict-696f3 --zone=asia-south1-a
+gcloud compute scp --recurse /Users/dev/ai-fasion-designer/test_images/* ai-fashion-designer:/srv/ai-fashion-designer/app/test_images/ --project=<gcp-project-id> --zone=asia-south1-a
 # Recursively uploads all test images from your Mac to the VM's test_images directory
 
 # List GCP firewall rules in project to verify port 80 (HTTP) and 443 (HTTPS) access
-gcloud compute firewall-rules list --project=peopleverdict-696f3
+gcloud compute firewall-rules list --project=<gcp-project-id>
 # Verifies that allow-http (port 80) and allow-https (port 443) rules exist and are active
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -210,4 +210,4 @@ curl http://localhost/v1/health
 
 # Check installed SSL certificate details for nip.io domain
 sudo certbot certificates
-# Displays cert name (8.234.93.21.nip.io), expiry date, and certificate file paths
+# Displays cert name (<vm-external-ip>.nip.io), expiry date, and certificate file paths
