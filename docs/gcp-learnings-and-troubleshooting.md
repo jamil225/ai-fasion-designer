@@ -1,8 +1,8 @@
 # GCP Deployment Learnings & Troubleshooting Log — AI Fashion Designer
 
-> **Project**: `peopleverdict-696f3`  
+> **Project**: `<gcp-project-id>`  
 > **VM Instance**: `ai-fashion-designer` (Zone: `asia-south1-a`)  
-> **Domain**: `https://8.234.93.21.nip.io/`  
+> **Domain**: `https://<vm-external-ip>.nip.io/`  
 > **Date**: 2026-08-10
 
 ---
@@ -26,7 +26,7 @@ The original trial billing account (`017A5E-C7DA45-696B09`) had expired or reach
 
 ### Fix & Learning
 1. GCP **free trial credits ($300 for 90 days) fully support Compute Engine VM deployment**.
-2. Created a fresh Google account (`jmlahmdpp225@gmail.com`) with a new GCP project (`peopleverdict-696f3`).
+2. Created a fresh Google account (`<your-email>`) with a new GCP project (`<gcp-project-id>`).
 3. Activated $300 trial credits, enabling seamless GCE deployment without admin approval overhead.
 
 ---
@@ -52,7 +52,7 @@ A e2-small VM instance is currently unavailable in the us-central1-a zone.
 ## 3. Issue: `ERR_CONNECTION_TIMED_OUT` (Missing GCP Firewall Rules)
 
 ### Problem
-Navigating to `http://8.234.93.21/` resulted in `8.234.93.21 took too long to respond` (`ERR_CONNECTION_TIMED_OUT`).
+Navigating to `http://<vm-external-ip>/` resulted in `<vm-external-ip> took too long to respond` (`ERR_CONNECTION_TIMED_OUT`).
 
 ### Root Cause
 Passing `--tags=http-server,https-server` during VM creation attaches network tags to the VM, but **new GCP projects do not automatically contain default ingress firewall rules** for port 80 or 443. `gcloud compute firewall-rules list` confirmed only SSH (22) and ICMP were allowed.
@@ -61,13 +61,13 @@ Passing `--tags=http-server,https-server` during VM creation attaches network ta
 Created explicit VPC ingress firewall rules for ports 80 and 443:
 ```bash
 gcloud compute firewall-rules create allow-http \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --direction=INGRESS --priority=1000 \
   --network=default --action=ALLOW --rules=tcp:80 \
   --target-tags=http-server
 
 gcloud compute firewall-rules create allow-https \
-  --project=peopleverdict-696f3 \
+  --project=<gcp-project-id> \
   --direction=INGRESS --priority=1000 \
   --network=default --action=ALLOW --rules=tcp:443 \
   --target-tags=https-server
@@ -98,7 +98,7 @@ Vite is a client-side bundler. Environment variables starting with `VITE_` are *
 ## 5. Issue: Google OAuth Rejection of Raw IP (`Invalid Origin`)
 
 ### Problem
-Entering `http://8.234.93.21` into Google Cloud Console Authorized Origins returned:
+Entering `http://<vm-external-ip>` into Google Cloud Console Authorized Origins returned:
 ```
 Invalid Origin: must end with a public top-level domain (such as .com or .org).
 ```
@@ -107,15 +107,15 @@ Invalid Origin: must end with a public top-level domain (such as .com or .org).
 Google OAuth 2.0 security policy strictly prohibits raw IP addresses in Authorized JavaScript Origins (allowing only `localhost` or valid top-level domain names).
 
 ### Fix & Learning
-- Used **`nip.io`** (free wildcard DNS service). `8.234.93.21.nip.io` maps directly to IP `8.234.93.21`.
-- Entered `http://8.234.93.21.nip.io` into Google Console, which satisfied Google's TLD validator (`.io`).
+- Used **`nip.io`** (free wildcard DNS service). `<vm-external-ip>.nip.io` maps directly to IP `<vm-external-ip>`.
+- Entered `http://<vm-external-ip>.nip.io` into Google Console, which satisfied Google's TLD validator (`.io`).
 
 ---
 
 ## 6. Issue: OAuth "In Production" HTTPS Requirement
 
 ### Problem
-Saving `http://8.234.93.21.nip.io` in Google Console failed with:
+Saving `http://<vm-external-ip>.nip.io` in Google Console failed with:
 ```
 Invalid Origin: This app has a publishing status of "In production". URI must use https:// as the scheme.
 ```
@@ -126,13 +126,13 @@ OAuth consent screens with `Publishing status: In production` force all non-loca
 ### Fix & Learning
 1. Updated Nginx site configuration on VM with explicit domain:
    ```nginx
-   server_name 8.234.93.21.nip.io;
+   server_name <vm-external-ip>.nip.io;
    ```
 2. Installed Let's Encrypt SSL certificate via Certbot:
    ```bash
-   sudo certbot --nginx -d 8.234.93.21.nip.io
+   sudo certbot --nginx -d <vm-external-ip>.nip.io
    ```
-3. Secured site under `https://8.234.93.21.nip.io/` with valid SSL certificate, satisfying Google OAuth production rules.
+3. Secured site under `https://<vm-external-ip>.nip.io/` with valid SSL certificate, satisfying Google OAuth production rules.
 
 ---
 
@@ -152,15 +152,15 @@ GCE VMs are created by default with restricted service account OAuth access scop
 Updated GCE instance service account scope:
 ```bash
 # 1. Stop VM
-gcloud compute instances stop ai-fashion-designer --zone=asia-south1-a --project=peopleverdict-696f3
+gcloud compute instances stop ai-fashion-designer --zone=asia-south1-a --project=<gcp-project-id>
 
 # 2. Set full cloud-platform access scope
 gcloud compute instances set-service-account ai-fashion-designer \
-  --zone=asia-south1-a --project=peopleverdict-696f3 \
+  --zone=asia-south1-a --project=<gcp-project-id> \
   --scopes=cloud-platform
 
 # 3. Start VM
-gcloud compute instances start ai-fashion-designer --zone=asia-south1-a --project=peopleverdict-696f3
+gcloud compute instances start ai-fashion-designer --zone=asia-south1-a --project=<gcp-project-id>
 ```
 After scope update, Vertex AI calls via ADC succeeded with 200 OK.
 
@@ -172,7 +172,7 @@ After scope update, Vertex AI calls via ADC succeeded with 200 OK.
 Browser (HTTPS)
   │
   ▼
-https://8.234.93.21.nip.io/ (Port 443)
+https://<vm-external-ip>.nip.io/ (Port 443)
   │
   ▼
 Nginx (Reverse Proxy & Static Web Server)

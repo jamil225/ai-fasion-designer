@@ -1,8 +1,8 @@
 # GCP VM Deployment — Deep-Dive Interview Preparation & Concept Guide
 
-> **Project**: `peopleverdict-696f3`  
+> **Project**: `<gcp-project-id>`  
 > **Instance**: `ai-fashion-designer` (Zone: `asia-south1-a`, Mumbai)  
-> **Domain**: `https://8.234.93.21.nip.io/`  
+> **Domain**: `https://<vm-external-ip>.nip.io/`  
 > **Target Audience**: Cloud / AI Software Engineer Interviews
 
 ---
@@ -16,7 +16,7 @@ This document distills the complete GCP Compute Engine deployment of the AI Fash
 ## Part 1: Chronological Deployment Sequence (What, Why, and Learnings)
 
 ### Step 1: Trial Billing & Project Setup
-- **What Was Done**: Activated a fresh GCP account (`jmlahmdpp225@gmail.com`) with project `peopleverdict-696f3` to leverage $300 90-day free trial credits.
+- **What Was Done**: Activated a fresh GCP account (`<your-email>`) with project `<gcp-project-id>` to leverage $300 90-day free trial credits.
 - **Why**: The original project's trial billing account (`017A5E-C7DA45-696B09`) was closed (`OPEN: False`), causing API enablement calls (`compute.googleapis.com`) to fail with billing errors.
 - **Interview Concept**: *"GCP Compute Engine VMs are fully supported by free trial credits. When trial accounts expire, APIs throw billing-disabled exceptions. Creating a fresh project or linking a valid billing account with budget alerts is standard procedure."*
 
@@ -51,14 +51,14 @@ This document distills the complete GCP Compute Engine deployment of the AI Fash
 ---
 
 ### Step 6: Nginx Reverse Proxy & `nip.io` Wildcard DNS Setup
-- **What Was Done**: Configured Nginx to serve static files from `/var/www/ai-fashion-designer` and `proxy_pass http://127.0.0.1:8083` for `/v1/*`. Used domain `8.234.93.21.nip.io`.
-- **Why**: Google OAuth 2.0 security policy forbids raw IP addresses in Authorized JavaScript Origins. `nip.io` acts as a wildcard DNS mapping `8.234.93.21.nip.io` directly to IP `8.234.93.21`, satisfying Google's TLD validation without buying a domain.
+- **What Was Done**: Configured Nginx to serve static files from `/var/www/ai-fashion-designer` and `proxy_pass http://127.0.0.1:8083` for `/v1/*`. Used domain `<vm-external-ip>.nip.io`.
+- **Why**: Google OAuth 2.0 security policy forbids raw IP addresses in Authorized JavaScript Origins. `nip.io` acts as a wildcard DNS mapping `<vm-external-ip>.nip.io` directly to IP `<vm-external-ip>`, satisfying Google's TLD validation without buying a domain.
 - **Interview Concept**: *"Nginx acts as a high-performance reverse proxy (C-based static file serving, connection buffering, SSL termination). `nip.io` provides instant TLD compliance for staging/demo environments."*
 
 ---
 
 ### Step 7: Let's Encrypt SSL via Certbot
-- **What Was Done**: Set `server_name 8.234.93.21.nip.io;` in Nginx and executed `sudo certbot --nginx -d 8.234.93.21.nip.io`.
+- **What Was Done**: Set `server_name <vm-external-ip>.nip.io;` in Nginx and executed `sudo certbot --nginx -d <vm-external-ip>.nip.io`.
 - **Why**: Google OAuth Consent Screens in "In Production" status reject `http://` origins for non-localhost domains, requiring valid HTTPS.
 - **Interview Concept**: *"Certbot automates Let's Encrypt SSL certificate issuance and Nginx HTTPS block configuration, enabling production-compliant OAuth over HTTPS."*
 
@@ -100,8 +100,8 @@ This document distills the complete GCP Compute Engine deployment of the AI Fash
 
 ### Q4: Why did Google OAuth reject raw IP addresses, and how does wildcard DNS (`nip.io`) resolve it?
 > **Response**:  
-> "Google OAuth 2.0 validation policies require Authorized JavaScript Origins to be either `localhost` or end in a valid public Top-Level Domain (TLD) like `.com` or `.io`. Raw IP addresses like `http://8.234.93.21` are rejected to prevent phishing and enforce domain ownership.  
-> `nip.io` is a wildcard DNS service that dynamically resolves any hostname in the format `<IP>.nip.io` back to `<IP>`. Because `8.234.93.21.nip.io` ends in `.io`, it satisfies Google's TLD validation while routing directly to our VM's IP address."
+> "Google OAuth 2.0 validation policies require Authorized JavaScript Origins to be either `localhost` or end in a valid public Top-Level Domain (TLD) like `.com` or `.io`. Raw IP addresses like `http://<vm-external-ip>` are rejected to prevent phishing and enforce domain ownership.  
+> `nip.io` is a wildcard DNS service that dynamically resolves any hostname in the format `<IP>.nip.io` back to `<IP>`. Because `<vm-external-ip>.nip.io` ends in `.io`, it satisfies Google's TLD validation while routing directly to our VM's IP address."
 
 ---
 
