@@ -13,9 +13,9 @@ set -euo pipefail
 
 GCP_ZONE="asia-south1-a"
 GCP_INSTANCE="ai-fashion-designer"
-GCP_PROJECT="peopleverdict-696f3"
+GCP_PROJECT="${GCP_PROJECT:?Set GCP_PROJECT to your GCP project id}"
 BRANCH="${1:-main}"
-LIVE_URL="https://8.234.93.21.nip.io/"
+LIVE_URL="${LIVE_URL:?Set LIVE_URL to your deployed app URL}"
 
 echo "═══════════════════════════════════════════════════════"
 echo "  AI Fashion Designer — One-Touch Deploy & Launch"
